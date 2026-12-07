@@ -119,11 +119,15 @@ class SupabaseService:
         if not self.client:
             return []
 
-        query = self.client.table("datasets").select("*").order("created_at", desc=True)
-        if user_id:
-            query = query.eq("user_id", user_id)
-        res = query.execute()
-        return res.data or []
+        try:
+            query = self.client.table("datasets").select("*").order("created_at", desc=True)
+            if user_id:
+                query = query.eq("user_id", user_id)
+            res = query.execute()
+            return res.data or []
+        except Exception as e:
+            logger.error(f"Failed to list datasets from Supabase: {e}")
+            return []
 
     def get_dataset_details(self, dataset_id: str) -> dict[str, Any] | None:
         if not self.client:
