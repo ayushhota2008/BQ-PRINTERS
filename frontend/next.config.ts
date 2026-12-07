@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {
+    // On Vercel, top-level vercel.json routes /api/* directly to the backend service.
+    if (process.env.VERCEL) {
+      return [];
+    }
     const internalApi = process.env.INTERNAL_API_URL || "http://127.0.0.1:8000";
     return [
       {
